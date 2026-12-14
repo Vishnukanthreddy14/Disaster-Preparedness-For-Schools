@@ -1,0 +1,18 @@
+name: school_evac_flutter
+description: Disaster Preparedness for Schools — Cross-platform Flutter (iOS & Android) evacuation planning & SoI CORS GNSS app.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
