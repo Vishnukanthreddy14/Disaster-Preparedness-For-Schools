@@ -1,0 +1,102 @@
+{
+  "region": "Lakhimpur Kheri, Uttar Pradesh, India",
+  "cors_reference": {
+    "station_id": "LAKH",
+    "lat": 27.969552,
+    "lon": 80.808952,
+    "ellipsoidal_height_m": 75.167,
+    "geoid_undulation_m": -63.2
+  },
+  "water_bodies": [
+    {
+      "name": "Ul River (Lakhimpur Reach)",
+      "type": "river",
+      "lat": 27.9718,
+      "lon": 80.7855,
+      "normal_water_surface_msl_m": 138.4,
+      "warning_level_msl_m": 140.2,
+      "danger_level_msl_m": 141.5
+    },
+    {
+      "name": "Sharda Sahayak Feeder Canal (Kheri Branch)",
+      "type": "canal",
+      "lat": 27.9590,
+      "lon": 80.8180,
+      "normal_water_surface_msl_m": 139.1,
+      "warning_level_msl_m": 140.5,
+      "danger_level_msl_m": 141.8
+    }
+  ],
+  "schools": [
+    {
+      "school_id": "lakh_lps_gola",
+      "name": "Lucknow Public School (LPS), Lakhimpur Kheri",
+      "board": "CBSE",
+      "address": "LRP Chauraha, Gola Road, Lakhimpur Kheri, UP 262701",
+      "lat": 27.9604,
+      "lon": 80.7912,
+      "ground_elevation_msl_m": 143.8,
+      "building_height_m": 10.5,
+      "floors": 3,
+      "width_m": 85.0,
+      "length_m": 120.0,
+      "estimated_occupancy": 950
+    },
+    {
+      "school_id": "lakh_greenfield",
+      "name": "Green Field Academy, Lakhimpur Kheri",
+      "board": "CBSE",
+      "address": "Baludeeh, Mahewaganj (Shyam Nagar), Lakhimpur Kheri, UP 262701",
+      "lat": 27.9552,
+      "lon": 80.7975,
+      "ground_elevation_msl_m": 143.2,
+      "building_height_m": 9.8,
+      "floors": 3,
+      "width_m": 78.0,
+      "length_m": 105.0,
+      "estimated_occupancy": 720
+    },
+    {
+      "school_id": "lakh_childrens_academy",
+      "name": "Children's Academy, Civil Lines Lakhimpur",
+      "board": "CBSE",
+      "address": "DC Road, Civil Lines, Lakhimpur Kheri, UP 262701",
+      "lat": 27.9518,
+      "lon": 80.7685,
+      "ground_elevation_msl_m": 142.6,
+      "building_height_m": 10.2,
+      "floors": 3,
+      "width_m": 72.0,
+      "length_m": 96.0,
+      "estimated_occupancy": 680
+    },
+    {
+      "school_id": "lakh_kv_ssb",
+      "name": "Kendriya Vidyalaya Lakhimpur Kheri",
+      "board": "CBSE",
+      "address": "3rd Battalion SSB Campus, Garhi Road, Lakhimpur Kheri, UP 262701",
+      "lat": 27.9435,
+      "lon": 80.7832,
+      "ground_elevation_msl_m": 144.4,
+      "building_height_m": 11.0,
+      "floors": 3,
+      "width_m": 95.0,
+      "length_m": 135.0,
+      "estimated_occupancy": 1100
+    },
+    {
+      "school_id": "lakh_ajmani_intl",
+      "name": "Ajmani International School, Lakhimpur Kheri",
+      "board": "CBSE",
+      "address": "LRP Road, Rajapur, Lakhimpur Kheri, UP 262701",
+      "lat": 27.9345,
+      "lon": 80.7740,
+      "ground_elevation_msl_m": 143.5,
+      "building_height_m": 12.4,
+      "floors": 3,
+      "width_m": 100.0,
+      "length_m": 140.0,
+      "estimated_occupancy": 1200
+    }
+  ]
+}
