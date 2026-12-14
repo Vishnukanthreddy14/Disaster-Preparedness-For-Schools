@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchoolEvac Command — Flood Detection &amp; 3D Evacuation Platform</title>
+  <style>
+    :root {
+      --bg: #f4f8ff;
+      --surface: #ffffff;
+      --surface-soft: #eff6ff;
+      --border: rgba(37, 99, 235, 0.14);
+      --border-strong: rgba(37, 99, 235, 0.28);
+      --text: #0f294a;
+      --muted: #4b6584;
+      --blue: #2563eb;
+      --blue-dark: #1e3a8a;
+      --blue-mid: #1d4ed8;
+      --blue-light: #dbeafe;
+      --blue-sky: #0284c7;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+    /* Top Mac-Native Blue & White Navbar */
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      padding: 16px 32px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--blue-dark); }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--surface); color: var(--blue-mid);
+      text-decoration: none; border: 1px solid var(--border-strong); transition: all 0.15s ease;
+    }
+    .pill:hover { background: var(--surface-soft); border-color: var(--blue); }
+    .pill-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
+    .pill-primary:hover { background: var(--blue-mid); color: #ffffff; }
+
+    /* Spacious 2-Column Enterprise Layout */
+    .layout {
+      display: grid; grid-template-columns: 368px 1fr; gap: 24px;
+      padding: 24px 32px 48px; max-width: 1520px; margin: 0 auto;
+    }
+    @media (max-width: 1080px) { .layout { grid-template-columns: 1fr; padding: 20px; } }
+
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .main-col { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px;
+      box-shadow: 0 8px 28px rgba(15, 41, 74, 0.05);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--blue-mid);
+    }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin: 14px 0 6px; }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--blue); margin: 6px 0; cursor: pointer; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 10px 16px; border-radius: 10px; border: none; font-weight: 600; font-size: 13px;
+      cursor: pointer; background: var(--blue); color: #ffffff; transition: all 0.15s ease;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+    .btn:hover { background: var(--blue-mid); transform: translateY(-1px); }
+    .btn-sec {
+      background: var(--surface-soft); color: var(--blue-mid); border: 1px solid var(--border-strong);
+      font-size: 12px; padding: 7px 12px; border-radius: 8px; box-shadow: none;
+    }
+    .btn-sec:hover { background: var(--blue-light); border-color: var(--blue); transform: none; }
+    .btn-sos { background: var(--blue-dark); color: #ffffff; }
+    .btn-sos:hover { background: #172554; }
+
+    /* KPI Stat Row */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 760px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px 18px;
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.04);
+    }
+    .stat .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stat .v { font-size: 20px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; color: var(--blue-dark); }
+
+    /* Strictly Blue & White Status Badges */
+    .badge {
+      padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.03em; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .SAFE, .NORMAL { background: var(--surface-soft); color: var(--blue-mid); border: 1px solid var(--border-strong); }
+    .CAUTION, .WATCH { background: var(--blue-light); color: var(--blue-dark); border: 1px solid var(--blue); }
+    .CRITICAL, .EVACUATE { background: var(--blue-dark); color: #ffffff; border: 1px solid var(--blue-dark); }
+
+    /* Map Viewport */
+    .map-shell {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border-strong); background: #eaf2ff;
+    }
+    canvas { width: 100%; height: 500px; display: block; cursor: grab; }
+    .map-hud-top-left {
+      position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; align-items: center;
+      pointer-events: none;
+    }
+    .map-hud-pill {
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      padding: 6px 14px; font-size: 11px; font-weight: 700; color: var(--blue-dark);
+      box-shadow: 0 4px 12px rgba(15, 41, 74, 0.08);
+    }
+    .map-hud-bottom-left {
+      position: absolute; bottom: 12px; left: 14px; font-size: 11px; font-weight: 600;
+      color: var(--blue-mid); background: rgba(255,255,255,0.82); padding: 4px 10px;
+      border-radius: 999px; pointer-events: none;
+    }
+    .legend-bar {
+      display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--border); font-size: 12px; font-weight: 500; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+
+    /* Enterprise Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th {
+      text-align: left; padding: 10px 12px; color: var(--muted); font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border-strong);
+    }
+    td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+
+    .lan-box {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-size: 12px; line-height: 1.6;
+    }
+    .alert-strip {
+      background: var(--surface-soft); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 12px 16px; font-size: 13px; color: var(--blue-dark);
+    }
+    code { color: var(--blue-mid); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon">SE</div>
+    <div>
+      <h1>SchoolEvac Command Center</h1>
+      <div class="sub">SoI CORS (<span id="corsInfo">LAKH</span>) · Real-Time Flood Detection &amp; A* Evacuation Dispatch</div>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <a class="pill pill-primary" href="/api/v1/app/android-apk">Download Android APK</a>
+    <a class="pill" href="/mobile" target="_blank">Web Mobile Preview</a>
+    <a class="pill" href="/api/v1/campus/geojson" target="_blank">Export GeoJSON</a>
+    <a class="pill" href="/docs" target="_blank">API Docs</a>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Left Control Rail -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-header">
+        <h2>Flood &amp; Alert Control</h2>
+        <span id="wsStatus" class="badge NORMAL">LIVE</span>
+      </div>
+
+      <label>Target School Campus</label>
+      <select id="schoolSelect"></select>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label>Hazard Type</label>
+          <select id="disasterType">
+            <option value="flood">Flood Surge</option>
+            <option value="earthquake">Earthquake</option>
+            <option value="fire">Building Fire</option>
+            <option value="cyclone">Cyclone</option>
+            <option value="drill">Safety Drill</option>
+          </select>
+        </div>
+        <div>
+          <label>Alert Level</label>
+          <select id="alertLevel">
+            <option value="NORMAL">NORMAL</option>
+            <option value="WATCH">WATCH</option>
+            <option value="EVACUATE">EVACUATE</option>
+          </select>
+        </div>
+      </div>
+
+      <label>River Water Surface (m MSL): <b id="waterValLabel" style="color:var(--blue);">138.40</b> m</label>
+      <input type="range" id="waterSlider" min="137.0" max="145.5" step="0.05" value="138.4" />
+      <div class="row" style="margin-top:8px;">
+        <input type="number" id="waterInput" step="0.05" value="138.4" style="width:92px;" />
+        <button class="btn btn-sec" onclick="setPreset(138.4,'NORMAL')">Safe</button>
+        <button class="btn btn-sec" onclick="setPreset(140.4,'WATCH')">Watch</button>
+        <button class="btn btn-sec" onclick="setPreset(143.4,'EVACUATE')">Flood</button>
+      </div>
+
+      <label>Gate / Exit Overrides</label>
+      <div id="exitsCheckboxes" class="row" style="font-size:12px;"></div>
+
+      <label>Broadcast Message (Optional)</label>
+      <input type="text" id="customMsg" placeholder="e.g. Proceed to elevated Assembly Zone" />
+
+      <div style="margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:10px;">
+        <button class="btn" onclick="applySimulation()">Broadcast Alert to Phones</button>
+        <button class="btn btn-sos" onclick="setPreset(143.4,'EVACUATE')">SOS</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Android Device Sync</h2>
+      </div>
+      <div class="lan-box">
+        <div style="color:var(--blue-dark);font-weight:700;margin-bottom:4px;">Connect Android App (Same Wi-Fi)</div>
+        <div id="mobileUrls" style="margin-bottom:6px;word-break:break-all;">Loading...</div>
+        <div class="sub">WebSocket Stream: <code id="wsUrls"></code></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>CORS &amp; GNSS Survey Files</h2>
+      </div>
+      <label style="margin-top:0;">Upload SoI CORS RINEX (.zip / .26o)</label>
+      <div class="row">
+        <input type="file" id="corsFile" style="flex:1;font-size:11px;color:var(--muted);" />
+        <button class="btn btn-sec" onclick="uploadCors()">Load</button>
+      </div>
+      <label>Upload Android GNSS Walk Log</label>
+      <div class="row">
+        <input type="file" id="roverFile" style="flex:1;font-size:11px;color:var(--muted);" />
+        <button class="btn btn-sec" onclick="uploadRover()">Process</button>
+      </div>
+      <div id="uploadMsg" class="sub" style="margin-top:8px;"></div>
+    </div>
+  </aside>
+
+  <!-- Right Main Command Canvas -->
+  <main class="main-col">
+    <div class="stat-grid">
+      <div class="stat"><div class="k">Campus Footprint</div><div class="v" id="statDims">-</div></div>
+      <div class="stat"><div class="k">Min Flood Clearance</div><div class="v" id="statClr">-</div></div>
+      <div class="stat"><div class="k">Optimal A* Route</div><div class="v" id="statRoute">-</div></div>
+      <div class="stat"><div class="k">Safe Zone Capacity</div><div class="v" id="statCap">-</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Campus Spatial Twin &amp; Evacuation View</h2>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn-sec" id="toggle3dBtn" onclick="toggle3DMode()">Switch to 2D</button>
+          <button class="btn btn-sec" onclick="reset3DView()">Reset Camera</button>
+          <span id="liveRiskBadge" class="badge SAFE">SAFE</span>
+        </div>
+      </div>
+
+      <div class="map-shell">
+        <canvas id="campusCanvas" width="1040" height="500"></canvas>
+        <div class="map-hud-top-left">
+          <div class="map-hud-pill" id="hudWaterPill">Water: 138.40 m MSL</div>
+        </div>
+        <div class="map-hud-bottom-left" id="hudHint">
+          Drag to orbit 3D · Scroll to zoom
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="dot" style="background:#9a4635;"></span>School Buildings</span>
+        <span class="legend-item"><span class="dot" style="background:#0284c7;"></span>River / Flood Water</span>
+        <span class="legend-item"><span class="dot" style="background:#22c55e;"></span>Safest A* Route &amp; Safe Zone</span>
+        <span class="legend-item"><span class="dot" style="background:#f59e0b;"></span>Open Exit</span>
+        <span class="legend-item"><span class="dot" style="background:#ef4444;"></span>Closed / Risk (Red Flag)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Assembly Safe Zones (CORS-Verified Proof)</h2>
+      </div>
+      <div id="assemblyProofGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px;"></div>
+      <div class="card-header" style="margin-top:8px;">
+        <h2>Active Evacuation Routes &amp; Exit Status</h2>
+      </div>
+      <div id="alertBanner" class="alert-strip"></div>
+      <table>
+        <thead>
+          <tr><th>Origin</th><th>Exit Gate</th><th>Assembly Zone</th><th>Distance</th><th>Walk ETA</th><th>Clearance</th><th>Status</th></tr>
+        </thead>
+        <tbody id="routesTable"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script>
+let currentState = null;
+let schoolsList = [];
+
+async function loadSchools() {
+  const res = await fetch('/api/v1/schools/nearby?radius_km=12');
+  schoolsList = await res.json();
+  const sel = document.getElementById('schoolSelect');
+  sel.innerHTML = schoolsList.map(s => `<option value="${s.school_id}">${s.name} (${s.distance_from_cors_km} km from LAKH CORS)</option>`).join('');
+}
+
+function setPreset(waterM, alertLvl) {
+  document.getElementById('waterSlider').value = waterM;
+  document.getElementById('waterInput').value = waterM;
+  document.getElementById('waterValLabel').textContent = Number(waterM).toFixed(2);
+  document.getElementById('alertLevel').value = alertLvl;
+  applySimulation();
+}
+
+document.getElementById('waterSlider').addEventListener('input', (e) => {
+  document.getElementById('waterInput').value = e.target.value;
+  document.getElementById('waterValLabel').textContent = Number(e.target.value).toFixed(2);
+});
+document.getElementById('waterSlider').addEventListener('change', () => applySimulation());
+document.getElementById('waterInput').addEventListener('input', (e) => {
+  document.getElementById('waterSlider').value = e.target.value;
+  document.getElementById('waterValLabel').textContent = Number(e.target.value || 138.4).toFixed(2);
+});
+document.getElementById('waterInput').addEventListener('change', () => applySimulation());
+document.getElementById('schoolSelect').addEventListener('change', () => applySimulation());
+document.getElementById('disasterType').addEventListener('change', () => applySimulation());
+document.getElementById('alertLevel').addEventListener('change', () => applySimulation());
+
+async function applySimulation() {
+  const blocked = Array.from(document.querySelectorAll('.exit-chk:checked')).map(el => el.value);
+  const body = {
+    school_id: document.getElementById('schoolSelect').value || null,
+    disaster_type: document.getElementById('disasterType').value,
+    alert_level: document.getElementById('alertLevel').value,
+    water_surface_elevation_msl_m: parseFloat(document.getElementById('waterInput').value),
+    blocked_exit_ids: blocked,
+    walking_speed_mps: 1.25,
+    custom_message: document.getElementById('customMsg').value.trim() || null,
+    custom_precautions: []
+  };
+  const res = await fetch('/api/v1/live/simulate', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  renderState(await res.json());
+}
+
+async function uploadCors() {
+  const f = document.getElementById('corsFile').files[0];
+  if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  const res = await fetch('/api/v1/cors/upload', {method:'POST', body: fd});
+  const d = await res.json();
+  document.getElementById('uploadMsg').textContent = res.ok ? `Loaded CORS ${d.station_name} (${d.station_id})` : (d.detail || 'Upload failed');
+  await loadSchools();
+}
+
+async function uploadRover() {
+  const f = document.getElementById('roverFile').files[0];
+  if (!f) return;
+  const fd = new FormData();
+  fd.append('rover_file', f);
+  fd.append('school_id', document.getElementById('schoolSelect').value);
+  const res = await fetch('/api/v1/campus/process-upload', {method:'POST', body: fd});
+  const d = await res.json();
+  document.getElementById('uploadMsg').textContent = res.ok ? `Processed ${f.name} via ${d.processing_mode}` : (d.detail || 'Error');
+  const liveRes = await fetch('/api/v1/live/state');
+  renderState(await liveRes.json());
+}
+
+function renderState(data) {
+  currentState = data;
+  const r = data.report;
+  document.getElementById('corsInfo').textContent = `${r.cors_station.station_id} (${r.baseline_distance_km} km)`;
+  document.getElementById('mobileUrls').innerHTML = (data.mobile_urls.length ? data.mobile_urls : [`${location.origin}/mobile`])
+    .map(u => `<a href="${u}" target="_blank" style="color:var(--blue);text-decoration:none;font-weight:700;">${u}</a>`).join(' · ');
+  document.getElementById('wsUrls').textContent = (data.websocket_urls.length ? data.websocket_urls[0] : `ws://${location.host}/ws/alerts`);
+
+  if (r.school_id) document.getElementById('schoolSelect').value = r.school_id;
+  document.getElementById('waterSlider').value = data.water_surface_elevation_msl_m;
+  document.getElementById('waterInput').value = data.water_surface_elevation_msl_m;
+  document.getElementById('waterValLabel').textContent = Number(data.water_surface_elevation_msl_m).toFixed(2);
+  document.getElementById('disasterType').value = data.disaster_type;
+  document.getElementById('alertLevel').value = data.alert_level;
+
+  const dims = r.campus_dimensions;
+  document.getElementById('statDims').textContent = `${dims.width_m}m × ${dims.length_m}m`;
+  document.getElementById('statClr').innerHTML = `${dims.min_height_above_water_m} m <span class="badge ${dims.overall_flood_risk}">${dims.overall_flood_risk}</span>`;
+  document.getElementById('statRoute').textContent = r.nearest_safe_assembly ? `${r.nearest_safe_assembly.total_distance_m} m · ${r.nearest_safe_assembly.estimated_time_sec}s` : 'N/A';
+  document.getElementById('statCap').textContent = `${r.total_assembly_capacity} / ${r.total_estimated_occupancy}`;
+  document.getElementById('hudWaterPill').textContent = `Water: ${Number(data.water_surface_elevation_msl_m).toFixed(2)} m MSL · Clearance: +${dims.min_height_above_water_m} m`;
+
+  const badge = document.getElementById('liveRiskBadge');
+  badge.textContent = `${data.alert_level} · ${dims.overall_flood_risk}`;
+  badge.className = `badge ${data.alert_level === 'EVACUATE' ? 'CRITICAL' : dims.overall_flood_risk}`;
+
+  document.getElementById('alertBanner').innerHTML = `<strong>Active Broadcast:</strong> ${data.alert_message}`;
+
+  document.getElementById('assemblyProofGrid').innerHTML = r.assembly_points.map(ap => {
+    const safe = ap.is_safe_above_water && ap.flood_risk !== 'CRITICAL';
+    const clr = Number(ap.height_above_water_surface_m).toFixed(2);
+    return `
+      <div style="background:${safe ? '#f0fdf4' : '#fef2f2'};border:1.5px solid ${safe ? '#22c55e' : '#ef4444'};border-radius:14px;padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="color:${safe ? '#14532d' : '#7f1d1d'};font-size:13px;">${safe ? '🛡️' : '⚑'} ${ap.label}</strong>
+          <span style="background:${safe ? '#16a34a' : '#dc2626'};color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;">${safe ? 'VERIFIED SAFE' : 'FLOOD RISK'}</span>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:8px;font-size:12px;color:#334155;">
+          <span><b>+${clr} m</b> above water</span>
+          <span><b>${ap.capacity_students}</b> capacity</span>
+          <span><b>${Math.round(ap.area_sqm)} m²</b> area</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const blockedSet = new Set(data.blocked_exit_ids || []);
+  document.getElementById('exitsCheckboxes').innerHTML = r.exits.map(ex => `
+    <label style="display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;color:var(--text);cursor:pointer;">
+      <input type="checkbox" class="exit-chk" value="${ex.exit_id}" ${blockedSet.has(ex.exit_id) ? 'checked' : ''} onchange="applySimulation()" />
+      Block ${ex.label}
+    </label>
+  `).join('');
+
+  document.getElementById('routesTable').innerHTML = r.evacuation_routes.slice(0, 6).map(rt => `
+    <tr>
+      <td>${rt.origin_label}</td>
+      <td>${rt.exit_label || 'Direct'}</td>
+      <td><strong>${rt.assembly_point_label}</strong></td>
+      <td>${rt.total_distance_m} m</td>
+      <td>${rt.estimated_time_sec} s</td>
+      <td>+${rt.assembly_height_above_water_m} m</td>
+      <td><span class="badge ${rt.is_flood_passable ? rt.flood_risk : 'CRITICAL'}">${rt.is_flood_passable ? rt.flood_risk : 'FLOODED'}</span></td>
+    </tr>
+  `).join('');
+
+  latestGeojson = r.geojson;
+  latestMinClr = dims.min_height_above_water_m;
+  latestWaterM = data.water_surface_elevation_msl_m;
+  latestAlertLevel = data.alert_level;
+}
+
+let latestGeojson = null;
+let latestMinClr = 2.0;
+let latestWaterM = 138.4;
+let latestAlertLevel = 'NORMAL';
+let is3DMode = true;
+let camYaw = -0.55;
+let camPitch = 0.88;
+let camZoom = 1.0;
+let isDragging = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
+
+function toggle3DMode() {
+  is3DMode = !is3DMode;
+  document.getElementById('toggle3dBtn').textContent = is3DMode ? 'Switch to 2D' : 'Switch to 3D';
+  document.getElementById('hudHint').textContent = is3DMode ? 'Drag to orbit 3D · Scroll to zoom' : '2D Top-Down Plan · Scroll to zoom';
+  if (is3DMode) { camYaw = -0.55; camPitch = 0.88; } else { camYaw = 0; camPitch = 0; }
+}
+function reset3DView() {
+  is3DMode = true; camYaw = -0.55; camPitch = 0.88; camZoom = 1.0;
+  document.getElementById('toggle3dBtn').textContent = 'Switch to 2D';
+  document.getElementById('hudHint').textContent = 'Drag to orbit 3D · Scroll to zoom';
+}
+
+const canvasEl = document.getElementById('campusCanvas');
+canvasEl.addEventListener('mousedown', (e) => { isDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY; canvasEl.style.cursor = 'grabbing'; });
+window.addEventListener('mouseup', () => { isDragging = false; canvasEl.style.cursor = 'grab'; });
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging || !is3DMode) return;
+  camYaw += (e.clientX - lastMouseX) * 0.007;
+  camPitch = Math.max(0.18, Math.min(1.28, camPitch + (e.clientY - lastMouseY) * 0.005));
+  lastMouseX = e.clientX; lastMouseY = e.clientY;
+});
+canvasEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  camZoom = Math.max(0.65, Math.min(2.2, camZoom * (e.deltaY > 0 ? 0.94 : 1.06)));
+}, { passive: false });
+
+function drawCampusCanvas(geojson, minClr, waterM, alertLvl, phase) {
+  if (!geojson) return;
+  const canvas = document.getElementById('campusCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Natural Atmospheric Sky Backdrop
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#0c1a2e');
+  bgGrad.addColorStop(1, '#142b3c');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  const pts = [];
+  for (const f of geojson.features) {
+    const g = f.geometry;
+    if (!g || f.properties.feature_type === 'water_surface') continue;
+    if (g.type === 'Point') pts.push(g.coordinates);
+    else if (g.type === 'LineString') g.coordinates.forEach(c => pts.push(c));
+    else if (g.type === 'Polygon') g.coordinates[0].forEach(c => pts.push(c));
+  }
+  if (!pts.length) return;
+
+  const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
+  const elevs = pts.map(p => p[2]).filter(z => typeof z === 'number' && z > 10);
+  const minX = Math.min(...lons), maxX = Math.max(...lons);
+  const minY = Math.min(...lats), maxY = Math.max(...lats);
+  const minElev = elevs.length ? Math.min(...elevs) : waterM;
+
+  const cLon = (minX + maxX) * 0.5, cLat = (minY + maxY) * 0.5;
+  const cosLat = Math.cos(cLat * Math.PI / 180);
+  const maxSpan = Math.max(1e-6, (maxX - minX) * cosLat, maxY - minY);
+  const scale = Math.min(W, H) * 0.34 * camZoom;
+  const cx = W * 0.5, cy = H * 0.55;
+
+  const yaw = is3DMode ? camYaw : 0;
+  const pitch = is3DMode ? camPitch : 0;
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+  const is3D = pitch > 0.05;
+
+  const toNorm = (c) => [
+    ((c[0] - cLon) * cosLat) / maxSpan * 2.0,
+    (c[1] - cLat) / maxSpan * 2.0,
+    Math.max(-0.16, Math.min(0.75, (((c[2] ?? minElev) - minElev) / 13.0)))
+  ];
+  const project = (v) => {
+    const rx = v[0] * cosY - v[1] * sinY;
+    const ry = v[0] * sinY + v[1] * cosY;
+    return [cx + rx * scale, cy - (ry * cosP + v[2] * sinP) * scale];
+  };
+  const depthOf = (v) => (v[0] * sinY + v[1] * cosY) * sinP - v[2] * cosP;
+
+  const drawPoly = (verts, fill, stroke, lw = 1.2) => {
+    ctx.beginPath();
+    verts.forEach((v, i) => {
+      const [px, py] = project(v);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  };
+
+  const placedBoxes = [];
+  const drawPill = (x, y, text, bg = '#ffffff', fg = '#0f294a', border = 'rgba(37, 99, 235, 0.35)') => {
+    ctx.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 16, ph = 22;
+    let bx = x - pw / 2, by = y - ph / 2;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const hit = placedBoxes.some(b => !(bx + pw + 4 < b.x || bx - 4 > b.x + b.w || by + ph + 4 < b.y || by - 4 > b.y + b.h));
+      if (!hit) break;
+      by -= (ph + 6);
+    }
+    placedBoxes.push({ x: bx, y: by, w: pw, h: ph });
+    ctx.beginPath();
+    ctx.roundRect(bx, by, pw, ph, 7);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = border; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.fillText(text, bx + pw / 2, by + 15);
+    ctx.textAlign = 'left';
+  };
+
+  // 1. Natural Terrain Base + River Channel + Approach Road
+  drawPoly([[-1.45,-1.45,-0.05],[1.45,-1.45,-0.05],[1.45,1.45,-0.05],[-1.45,1.45,-0.05]], '#182c28', '#25423c', 1.2);
+  drawPoly([[-1.45,-1.45,-0.12],[1.45,-1.45,-0.12],[1.45,-1.05,-0.05],[-1.45,-1.05,-0.05]], '#12293d', null);
+  drawPoly([[-1.45,-1.00,-0.03],[1.45,-1.00,-0.03],[1.45,-0.82,-0.03],[-1.45,-0.82,-0.03]], '#2d3b4e', '#475569', 1);
+
+  // 2. Natural Grassy Campus Courtyard & Stone Boundary Wall
+  const buildings = [];
+  for (const f of geojson.features) {
+    const ft = f.properties.feature_type;
+    if (f.geometry.type === 'Polygon' && ft === 'campus_perimeter') {
+      const lawn = f.geometry.coordinates[0].map(toNorm).map(v => [v[0], v[1], Math.max(0.0, v[2])]);
+      drawPoly(lawn, '#264d36', '#3d7050', 2.0);
+      if (is3D) {
+        for (let i = 0; i < lawn.length - 1; i++) {
+          const a = lawn[i], b = lawn[i+1];
+          drawPoly([[a[0],a[1],a[2]-0.03],[b[0],b[1],b[2]-0.03],[b[0],b[1],b[2]+0.025],[a[0],a[1],a[2]+0.025]],
+            'rgba(148,163,184,0.40)', 'rgba(203,213,225,0.35)', 0.9);
+        }
+      }
+    } else if (f.geometry.type === 'Polygon' && ft === 'building') {
+      buildings.push(f);
+    }
+  }
+
+  // 3. Paved Concrete Walkways
+  for (const f of geojson.features) {
+    if (f.properties.feature_type === 'walkway_edge') {
+      const coords = f.geometry.coordinates.map(toNorm);
+      if (coords.length >= 2) {
+        const p0 = project([coords[0][0], coords[0][1], coords[0][2] + 0.01]);
+        const p1 = project([coords[1][0], coords[1][1], coords[1][2] + 0.01]);
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 7 * camZoom; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4 * camZoom; ctx.stroke();
+      }
+    }
+  }
+
+  // 4. Bounded Natural Flood Water
+  const waterZ = Math.max(-0.11, Math.min(0.55, (waterM - minElev) / 13.0));
+  const isFlood = minClr < 1.5 || alertLvl === 'EVACUATE';
+  const waterNorth = isFlood ? 1.45 : -0.98;
+  drawPoly(
+    [[-1.45,-1.45,waterZ],[1.45,-1.45,waterZ],[1.45,waterNorth,waterZ],[-1.45,waterNorth,waterZ]],
+    alertLvl === 'EVACUATE' ? 'rgba(14, 165, 233, 0.34)' : (isFlood ? 'rgba(2, 132, 199, 0.24)' : 'rgba(14, 165, 233, 0.28)'),
+    'rgba(125, 211, 252, 0.65)', 1.5
+  );
+  const waveMax = isFlood ? 3 : -2;
+  for (let r = -3; r <= waveMax; r++) {
+    const wy = r * 0.36 + Math.sin(phase * Math.PI * 2 + r * 1.2) * 0.05;
+    if (wy > waterNorth - 0.05) continue;
+    const [x1, y1] = project([-1.32, wy, waterZ + 0.005]);
+    const [x2, y2] = project([1.32, wy, waterZ + 0.005]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.32)'; ctx.lineWidth = 1.3; ctx.stroke();
+  }
+
+  // 5. Evacuation Routes: Bright Green for Safest A* Route, Red for Closed/Flooded Danger Route
+  let routeDrawn = false;
+  for (const f of geojson.features) {
+    if (f.properties.feature_type === 'evacuation_route') {
+      const passable = !!f.properties.is_flood_passable;
+      const sPts = f.geometry.coordinates.map(c => {
+        const v = toNorm(c); return project([v[0], v[1], v[2] + 0.03]);
+      });
+      ctx.beginPath();
+      sPts.forEach((p, i) => { i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); });
+      if (!passable) {
+        ctx.save();
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.78)';
+        ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+      ctx.strokeStyle = routeDrawn ? 'rgba(34, 197, 94, 0.16)' : 'rgba(34, 197, 94, 0.34)';
+      ctx.lineWidth = routeDrawn ? 4.5 : 10; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.strokeStyle = routeDrawn ? 'rgba(74, 222, 128, 0.48)' : '#22c55e';
+      ctx.lineWidth = routeDrawn ? 2 : 4.0; ctx.stroke();
+
+      if (!routeDrawn && sPts.length >= 2) {
+        routeDrawn = true;
+        let total = 0; const lens = [];
+        for (let i = 0; i < sPts.length - 1; i++) {
+          const l = Math.hypot(sPts[i+1][0] - sPts[i][0], sPts[i+1][1] - sPts[i][1]);
+          lens.push(l); total += l;
+        }
+        if (total > 10) {
+          for (let b = 0; b < 3; b++) {
+            const target = ((phase + b / 3) % 1) * total; let acc = 0;
+            for (let i = 0; i < lens.length; i++) {
+              if (acc + lens[i] >= target) {
+                const t = (target - acc) / Math.max(1e-3, lens[i]);
+                const bx = sPts[i][0] + (sPts[i+1][0] - sPts[i][0]) * t;
+                const by = sPts[i][1] + (sPts[i+1][1] - sPts[i][1]) * t;
+                ctx.beginPath(); ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff'; ctx.fill();
+                break;
+              }
+              acc += lens[i];
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 6. Realistic Architectural 3D School Buildings
+  const roofPalette = ['#9a4635', '#2b4c7e', '#1f6f5b', '#b45309'];
+  buildings.sort((a, b) => {
+    const dm = (f) => f.geometry.coordinates[0].reduce((s, c) => s + depthOf(toNorm(c)), 0) / f.geometry.coordinates[0].length;
+    return dm(b) - dm(a);
+  });
+
+  buildings.forEach((f, bIdx) => {
+    const floors = Math.max(2, Math.min(4, f.properties.floors || 3));
+    const roofH = is3D ? (0.14 + floors * 0.075) : 0;
+    const baseR = f.geometry.coordinates[0].map(toNorm);
+    const roofR = baseR.map(v => [v[0], v[1], v[2] + roofH]);
+
+    if (is3D) {
+      drawPoly(baseR.map(v => [v[0] + 0.08, v[1] - 0.06, v[2] + 0.005]), 'rgba(5, 10, 20, 0.35)', null);
+      const walls = [];
+      for (let i = 0; i < baseR.length - 1; i++) {
+        const b0 = baseR[i], b1 = baseR[i + 1], r1 = roofR[i + 1], r0 = roofR[i];
+        const d = (depthOf(b0) + depthOf(b1)) * 0.5;
+        const shade = ((b1[0] - b0[0]) * cosY + (b1[1] - b0[1]) * sinY) >= 0 ? 1.0 : 0.72;
+        walls.push({ b0, b1, r1, r0, d, shade });
+      }
+      walls.sort((a, b) => b.d - a.d);
+
+      for (const w of walls) {
+        drawPoly([w.b0, w.b1, w.r1, w.r0], w.shade > 0.85 ? '#e7dfd3' : '#c2b8a8', '#64748b', 1.0);
+        for (let fIdx = 1; fIdx < floors; fIdx++) {
+          const frac = fIdx / floors;
+          const m0 = [w.b0[0]+(w.r0[0]-w.b0[0])*frac, w.b0[1]+(w.r0[1]-w.b0[1])*frac, w.b0[2]+(w.r0[2]-w.b0[2])*frac];
+          const m1 = [w.b1[0]+(w.r1[0]-w.b1[0])*frac, w.b1[1]+(w.r1[1]-w.b1[1])*frac, w.b1[2]+(w.r1[2]-w.b1[2])*frac];
+          const [mx0, my0] = project(m0), [mx1, my1] = project(m1);
+          ctx.beginPath(); ctx.moveTo(mx0, my0); ctx.lineTo(mx1, my1);
+          ctx.strokeStyle = '#8c8273'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+
+        for (let floor = 0; floor < floors; floor++) {
+          const zLow = (floor + 0.22) / floors, zHigh = (floor + 0.72) / floors;
+          for (let wi = 0; wi < 4; wi++) {
+            const t0 = (wi + 0.22) / 4, t1 = (wi + 0.78) / 4;
+            const lerp3 = (u, v, t) => [u[0]+(v[0]-u[0])*t, u[1]+(v[1]-u[1])*t, u[2]+(v[2]-u[2])*t];
+            const wb0 = lerp3(w.b0, w.b1, t0), wb1 = lerp3(w.b0, w.b1, t1);
+            const wt0 = lerp3(w.r0, w.r1, t0), wt1 = lerp3(w.r0, w.r1, t1);
+            drawPoly([lerp3(wb0, wt0, zLow), lerp3(wb1, wt1, zLow), lerp3(wb1, wt1, zHigh), lerp3(wb0, wt0, zHigh)],
+              floor % 2 === 1 ? '#7dd3fc' : '#bae6fd', '#334155', 0.7);
+          }
+        }
+      }
+    }
+
+    drawPoly(roofR, roofPalette[bIdx % roofPalette.length], '#e2e8f0', 1.5);
+    const rCx = roofR.slice(0, -1).reduce((s, v) => s + v[0], 0) / Math.max(1, roofR.length - 1);
+    const rCy = roofR.slice(0, -1).reduce((s, v) => s + v[1], 0) / Math.max(1, roofR.length - 1);
+    const rCz = roofR[0][2];
+    if (is3D) {
+      const phBase = [[rCx-0.06,rCy-0.04,rCz],[rCx+0.06,rCy-0.04,rCz],[rCx+0.06,rCy+0.04,rCz],[rCx-0.06,rCy+0.04,rCz]];
+      const phTop = phBase.map(v => [v[0],v[1],v[2]+0.05]);
+      drawPoly([phBase[0],phBase[1],phTop[1],phTop[0]], '#cbd5e1', '#64748b', 0.7);
+      drawPoly([phBase[1],phBase[2],phTop[2],phTop[1]], '#94a3b8', '#64748b', 0.7);
+      drawPoly(phTop, '#e2e8f0', '#64748b', 0.8);
+    }
+    const [lblX, lblY] = project([rCx, rCy, rCz + (is3D ? 0.14 : 0)]);
+    const bName = (f.properties.name || 'SCHOOL BLOCK').toUpperCase();
+    drawPill(lblX, lblY, bName, 'rgba(15, 23, 42, 0.92)', '#f8fafc', 'rgba(148,163,184,0.4)');
+  });
+
+  // 7. Natural Green Swaying Trees
+  [[-0.86,0.66],[-0.82,-0.52],[0.86,0.62],[0.88,-0.45]].forEach(([tx, ty]) => {
+    const sway = Math.sin(phase * Math.PI * 2 + tx * 3) * 0.01;
+    const [gx, gy] = project([tx, ty, 0.01]);
+    const [txTop, tyTop] = project([tx + sway, ty, is3D ? 0.13 : 0.01]);
+    ctx.beginPath(); ctx.ellipse(gx + 4, gy + 2, 9 * camZoom, 4.5 * camZoom, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(5, 12, 20, 0.32)'; ctx.fill();
+    if (is3D) {
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(txTop, tyTop);
+      ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 2.6 * camZoom; ctx.stroke();
+    }
+    const r = 8.5 * camZoom;
+    ctx.beginPath(); ctx.arc(txTop, tyTop, r, 0, Math.PI * 2); ctx.fillStyle = '#1f6f43'; ctx.fill();
+    ctx.beginPath(); ctx.arc(txTop - r*0.2, tyTop - r*0.25, r*0.7, 0, Math.PI * 2); ctx.fillStyle = '#2e935c'; ctx.fill();
+  });
+
+  // Helper: Draw Red Flag Risk Location Pin
+  const drawRedFlagPin = (bx, by, px, py) => {
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(px, py - 14);
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.4; ctx.stroke();
+    // Waving red warning flag
+    const wave = Math.sin(phase * Math.PI * 2) * 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px, py - 14);
+    ctx.lineTo(px + 18, py - 9 + wave);
+    ctx.lineTo(px, py - 3);
+    ctx.closePath();
+    ctx.fillStyle = '#ef4444'; ctx.fill();
+    ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 1; ctx.stroke();
+    // Pulsing red ring at base
+    ctx.beginPath(); ctx.arc(bx, by, 6 + phase * 10, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - phase) * 0.7})`;
+    ctx.lineWidth = 2; ctx.stroke();
+  };
+
+  // 8. Bright Green Safe Assembly Zones & Red Flag Risk / Blocked Markers
+  for (const f of geojson.features) {
+    if (f.geometry.type !== 'Point') continue;
+    const ft = f.properties.feature_type;
+    if (ft !== 'assembly_point' && ft !== 'exit') continue;
+    const bv = toNorm(f.geometry.coordinates);
+    const [bx, by] = project(bv);
+
+    if (ft === 'assembly_point') {
+      const isCrit = f.properties.flood_risk === 'CRITICAL';
+      const pad = [[bv[0]-0.10,bv[1]-0.07,bv[2]],[bv[0]+0.10,bv[1]-0.07,bv[2]],[bv[0]+0.10,bv[1]+0.07,bv[2]],[bv[0]-0.10,bv[1]+0.07,bv[2]]];
+      drawPoly(pad, isCrit ? 'rgba(127, 29, 29, 0.82)' : 'rgba(20, 83, 45, 0.85)', isCrit ? '#ef4444' : '#4ade80', 2.0);
+      const [px, py] = project([bv[0], bv[1], bv[2] + (is3D ? 0.16 : 0)]);
+
+      const rawLbl = (f.properties.label || 'Safe Zone').replace('Assembly Point ', '').replace(/[()]/g, '');
+      const clrM = Number(f.properties.height_above_water_surface_m ?? 0).toFixed(1);
+      if (isCrit) {
+        drawRedFlagPin(bx, by, px, py);
+        drawPill(px, py - 28, `⚑ ${rawLbl.toUpperCase()} · RISK`, 'rgba(153, 27, 27, 0.95)', '#ffffff', '#ef4444');
+      } else {
+        // Raised concrete foundation skirt for high-ground proof
+        if (is3D) {
+          drawPoly([[bv[0]-0.10,bv[1]-0.07,bv[2]-0.03],[bv[0]+0.10,bv[1]-0.07,bv[2]-0.03],[bv[0]+0.10,bv[1]-0.07,bv[2]],[bv[0]-0.10,bv[1]-0.07,bv[2]]], '#bbf7d0', '#16a34a', 1.0);
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(px, py);
+          ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2.6; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(px, py, 9 + phase * 12, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(74, 222, 128, ${(1 - phase) * 0.72})`;
+        ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.beginPath(); ctx.arc(px, py, 9.5, 0, Math.PI * 2); ctx.fillStyle = '#16a34a'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.0; ctx.stroke();
+        // Crisp white shelter/safety cross icon inside beacon
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(px - 4.2, py); ctx.lineTo(px + 4.2, py); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, py - 4.2); ctx.lineTo(px, py + 4.2); ctx.stroke();
+        drawPill(px, py - 26, `✚ ${rawLbl.toUpperCase()} · +${clrM}m DRY`, 'rgba(20, 83, 45, 0.96)', '#dcfce7', '#4ade80');
+      }
+    } else if (ft === 'exit') {
+      const blocked = f.properties.is_blocked || f.properties.height_above_water_surface_m < 0.3;
+      const [lBase, rBase] = [project([bv[0]-0.04,bv[1],bv[2]]), project([bv[0]+0.04,bv[1],bv[2]])];
+      const [lTop, rTop] = [project([bv[0]-0.04,bv[1],bv[2]+(is3D?0.10:0)]), project([bv[0]+0.04,bv[1],bv[2]+(is3D?0.10:0)])];
+      if (is3D) {
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(lBase[0],lBase[1]); ctx.lineTo(lTop[0],lTop[1]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rBase[0],rBase[1]); ctx.lineTo(rTop[0],rTop[1]); ctx.stroke();
+      }
+      const [gx, gy] = project([bv[0], bv[1], bv[2] + (is3D ? 0.11 : 0)]);
+      const exLbl = (f.properties.label || 'EXIT').toUpperCase();
+      if (blocked) {
+        ctx.beginPath(); ctx.moveTo(lTop[0],lTop[1]); ctx.lineTo(rTop[0],rTop[1]);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.stroke();
+        drawRedFlagPin(bx, by, gx, gy);
+        drawPill(gx, gy - 26, `⚑ ${exLbl} · CLOSED`, 'rgba(153, 27, 27, 0.95)', '#fecaca', '#ef4444');
+      } else {
+        ctx.beginPath(); ctx.arc(gx, gy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        drawPill(gx, gy - 22, exLbl, 'rgba(15, 23, 42, 0.92)', '#fef08a', '#f59e0b');
+      }
+    }
+  }
+}
+
+(function animLoop(ts) {
+  const phase = (ts % 3500) / 3500;
+  drawCampusCanvas(latestGeojson, latestMinClr, latestWaterM, latestAlertLevel, phase);
+  requestAnimationFrame(animLoop);
+})(0);
+
+function connectWs() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws/alerts`);
+  ws.onopen = () => { document.getElementById('wsStatus').textContent = 'LIVE'; };
+  ws.onmessage = (ev) => { renderState(JSON.parse(ev.data)); };
+  ws.onclose = () => {
+    document.getElementById('wsStatus').textContent = 'RECONNECTING';
+    setTimeout(connectWs, 2000);
+  };
+}
+
+(async () => {
+  await loadSchools();
+  const res = await fetch('/api/v1/live/state');
+  renderState(await res.json());
+  connectWs();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>School Evacuation App (Live)</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 30px; }
+    .banner { padding: 16px; text-align: center; font-weight: 800; font-size: 16px; letter-spacing: 0.02em; }
+    .NORMAL { background: #15803d; }
+    .WATCH { background: #b45309; }
+    .EVACUATE, .CRITICAL { background: #b91c1c; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; color: #38bdf8; letter-spacing: 0.04em; }
+    .big { font-size: 22px; font-weight: 800; margin: 4px 0; }
+    .muted { font-size: 12px; color: var(--muted); }
+    select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-top: 6px; }
+    button { background: #0284c7; border: none; font-weight: 700; cursor: pointer; }
+    canvas { width: 100%; height: 290px; background: #070d19; border-radius: 10px; display: block; margin-top: 8px; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .p-safe { background: rgba(34,197,94,.2); color: #4ade80; }
+    .p-warn { background: rgba(245,158,11,.2); color: #fbbf24; }
+    .p-crit { background: rgba(239,68,68,.25); color: #f87171; }
+    ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+    .ap-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 13px; }
+    .ap-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+<div id="alertBanner" class="banner NORMAL">CONNECTING TO HOST...</div>
+
+<div class="wrap">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b id="schoolTitle" style="font-size:15px;">School Evacuation Monitor</b>
+      <span id="connPill" class="pill p-warn">Connecting</span>
+    </div>
+    <div class="muted" id="alertSub" style="margin-top:6px;">Waiting for live updates from host...</div>
+  </div>
+
+  <div class="card">
+    <h2>Your Current Location on Campus</h2>
+    <select id="originSelect" onchange="updateBestRoute()"></select>
+    <button onclick="usePhoneGps()" style="background:#1e293b;border:1px solid #475569;margin-top:8px;">Use Phone GPS to Auto-Select Nearest Point</button>
+  </div>
+
+  <div class="card">
+    <h2>Recommended Safe Assembly Point</h2>
+    <div class="big" id="bestApName">-</div>
+    <div id="bestApStats" style="font-size:14px;color:#cbd5e1;">-</div>
+    <canvas id="mobileMap" width="500" height="290"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>All Assembly Points & Exits</h2>
+    <div id="apList"></div>
+    <div id="exitList" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>Precautions & Safety Instructions</h2>
+    <ul id="precautionsList"></ul>
+  </div>
+</div>
+
+<script>
+let liveData = null;
+
+function renderMobile(data) {
+  liveData = data;
+  const r = data.report;
+  const banner = document.getElementById('alertBanner');
+  banner.className = `banner ${data.alert_level}`;
+  banner.textContent = `${data.alert_level} · ${data.disaster_type.toUpperCase()} ALERT`;
+  document.getElementById('schoolTitle').textContent = r.school_name;
+  document.getElementById('alertSub').textContent = `${data.alert_message} (Water: ${data.water_surface_elevation_msl_m} m MSL)`;
+
+  if (data.alert_level === 'EVACUATE' && navigator.vibrate) {
+    navigator.vibrate([300, 150, 300]);
+  }
+
+  const sel = document.getElementById('originSelect');
+  const prevVal = sel.value;
+  const origins = [];
+  const seen = new Set();
+  for (const rt of r.evacuation_routes) {
+    if (!seen.has(rt.origin_id)) {
+      seen.add(rt.origin_id);
+      origins.push({id: rt.origin_id, label: rt.origin_label});
+    }
+  }
+  sel.innerHTML = origins.map(o => `<option value="${o.id}">${o.label}</option>`).join('');
+  if (prevVal && seen.has(prevVal)) sel.value = prevVal;
+
+  document.getElementById('apList').innerHTML = r.assembly_points.map(ap => `
+    <div class="ap-row">
+      <div><b>${ap.label}</b><div class="muted">Cap: ${ap.capacity_students} students · +${ap.height_above_water_surface_m} m above water</div></div>
+      <span class="pill ${ap.flood_risk === 'SAFE' ? 'p-safe' : (ap.flood_risk === 'CAUTION' ? 'p-warn' : 'p-crit')}">${ap.flood_risk}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('exitList').innerHTML = r.exits.map(ex => `
+    <div class="ap-row">
+      <div>${ex.label} (${ex.gate_width_m} m wide)</div>
+      <span class="pill ${ex.is_passable ? 'p-safe' : 'p-crit'}">${ex.is_passable ? 'OPEN' : 'BLOCKED / FLOODED'}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('precautionsList').innerHTML = data.precautions.map(p => `<li>${p}</li>`).join('');
+  updateBestRoute();
+}
+
+function updateBestRoute() {
+  if (!liveData) return;
+  const originId = document.getElementById('originSelect').value;
+  const routes = liveData.report.evacuation_routes.filter(rt => rt.origin_id === originId);
+  const best = routes.find(rt => rt.is_flood_passable) || routes[0] || liveData.report.nearest_safe_assembly;
+
+  if (best) {
+    document.getElementById('bestApName').textContent = best.assembly_point_label;
+    document.getElementById('bestApStats').innerHTML =
+      `Distance: <b>${best.total_distance_m} m</b> · ETA: <b>${best.estimated_time_sec} s</b><br/>` +
+      `Via: <b>${best.exit_label || 'Direct Path'}</b> · Water Clearance: <b>+${best.assembly_height_above_water_m} m</b>`;
+  } else {
+    document.getElementById('bestApName').textContent = 'No Passable Route';
+    document.getElementById('bestApStats').textContent = 'Seek immediate upper-floor refuge.';
+  }
+  drawMobileMap(liveData.report.geojson, best);
+}
+
+function usePhoneGps() {
+  if (!navigator.geolocation || !liveData) return;
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const {latitude, longitude} = pos.coords;
+    let bestId = null, bestD = 1e9;
+    for (const rt of liveData.report.evacuation_routes) {
+      const c = rt.path_coords[0];
+      const d = Math.hypot(c[1] - latitude, c[0] - longitude);
+      if (d < bestD) { bestD = d; bestId = rt.origin_id; }
+    }
+    if (bestId) {
+      document.getElementById('originSelect').value = bestId;
+      updateBestRoute();
+    }
+  });
+}
+
+function drawMobileMap(geojson, bestRoute) {
+  const canvas = document.getElementById('mobileMap');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const pts = [];
+  for (const f of geojson.features) {
+    const g = f.geometry;
+    if (!g || f.properties.feature_type === 'water_surface') continue;
+    if (g.type === 'Point') pts.push(g.coordinates);
+    else if (g.type === 'LineString') g.coordinates.forEach(c => pts.push(c));
+    else if (g.type === 'Polygon') g.coordinates[0].forEach(c => pts.push(c));
+  }
+  if (!pts.length) return;
+
+  const lons = pts.map(p => p[0]), lats = pts.map(p => p[1]);
+  const minX = Math.min(...lons), maxX = Math.max(...lons);
+  const minY = Math.min(...lats), maxY = Math.max(...lats);
+  const pad = 28;
+  const scale = Math.min((canvas.width - 2*pad) / Math.max(1e-6, maxX - minX), (canvas.height - 2*pad) / Math.max(1e-6, maxY - minY));
+  const toXY = (lon, lat) => [pad + (lon - minX) * scale, canvas.height - pad - (lat - minY) * scale];
+
+  for (const f of geojson.features) {
+    const ft = f.properties.feature_type;
+    if (f.geometry.type === 'Polygon' && (ft === 'campus_perimeter' || ft === 'building')) {
+      ctx.beginPath();
+      f.geometry.coordinates[0].forEach((c, i) => {
+        const [x, y] = toXY(c[0], c[1]); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = ft === 'campus_perimeter' ? '#38bdf8' : '#fb923c';
+      ctx.fillStyle = ft === 'campus_perimeter' ? 'rgba(56,189,248,0.08)' : 'rgba(251,146,60,0.32)';
+      ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+    }
+  }
+
+  if (bestRoute && bestRoute.path_coords) {
+    ctx.beginPath();
+    bestRoute.path_coords.forEach((c, i) => {
+      const [x, y] = toXY(c[0], c[1]); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 4; ctx.stroke();
+  }
+
+  ctx.font = '10px sans-serif';
+  for (const f of geojson.features) {
+    if (f.geometry.type !== 'Point') continue;
+    const ft = f.properties.feature_type;
+    if (ft === 'water_surface') continue;
+    const [x, y] = toXY(f.geometry.coordinates[0], f.geometry.coordinates[1]);
+    ctx.beginPath();
+    ctx.arc(x, y, ft === 'assembly_point' ? 7 : 5, 0, Math.PI * 2);
+    if (ft === 'assembly_point') ctx.fillStyle = '#22c55e';
+    else if (ft === 'exit') ctx.fillStyle = (f.properties.is_blocked || f.properties.height_above_water_surface_m < 0.3) ? '#ef4444' : '#facc15';
+    else ctx.fillStyle = '#c084fc';
+    ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(f.properties.label || ft, x + 7, y + 3);
+  }
+}
+
+function connectWs() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws/alerts`);
+  ws.onopen = () => {
+    const p = document.getElementById('connPill'); p.textContent = 'LIVE'; p.className = 'pill p-safe';
+  };
+  ws.onmessage = (ev) => renderMobile(JSON.parse(ev.data));
+  ws.onclose = () => {
+    const p = document.getElementById('connPill'); p.textContent = 'Reconnecting'; p.className = 'pill p-warn';
+    setTimeout(connectWs, 2000);
+  };
+}
+
+(async () => {
+  const res = await fetch('/api/v1/live/state');
+  renderMobile(await res.json());
+  connectWs();
+})();
+</script>
+</body>
+</html>
