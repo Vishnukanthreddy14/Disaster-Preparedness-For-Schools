@@ -1,0 +1,1343 @@
+{
+  "type": "FeatureCollection",
+  "name": "campus_graph",
+  "metadata": {
+    "school_name": "Lucknow Public School (LPS), Lakhimpur Kheri",
+    "water_body": "Ul River (Lakhimpur Reach)",
+    "water_surface_elevation_msl_m": 143.4,
+    "routing_algorithm": "A*",
+    "total_routes": 10,
+    "exits_count": 2,
+    "assembly_points_count": 2
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "campus_perimeter",
+      "properties": {
+        "feature_type": "campus_perimeter",
+        "school_name": "Lucknow Public School (LPS), Lakhimpur Kheri",
+        "width_m": 85.02,
+        "length_m": 119.97,
+        "perimeter_m": 409.86,
+        "area_sqm": 10192.87,
+        "utm_epsg": 32644,
+        "min_ground_elevation_msl_m": 143.19,
+        "max_ground_elevation_msl_m": 150.97,
+        "mean_ground_elevation_msl_m": 144.12,
+        "max_structure_height_m": 10.78,
+        "min_height_above_water_m": -0.21,
+        "mean_height_above_water_m": 0.72,
+        "overall_flood_risk": "CRITICAL"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.79058922,
+              27.96078236
+            ],
+            [
+              80.79180873,
+              27.960784229999994
+            ],
+            [
+              80.79181107,
+              27.96001762
+            ],
+            [
+              80.79059138,
+              27.960014879999992
+            ],
+            [
+              80.79058922,
+              27.96078236
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bldg_main_academic",
+      "properties": {
+        "feature_type": "building",
+        "building_id": "bldg_main_academic",
+        "name": "Bldg Main Academic",
+        "width_m": 25.52,
+        "length_m": 50.41,
+        "perimeter_m": 151.7,
+        "footprint_area_sqm": 1283.25,
+        "base_elevation_msl_m": 143.79,
+        "roof_elevation_msl_m": 154.57,
+        "building_height_m": 10.78,
+        "floors": 3,
+        "floor_height_m": 3.59,
+        "estimated_occupancy": 950,
+        "height_above_water_surface_m": 0.39,
+        "flood_risk": "CRITICAL"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              80.79094382,
+              27.960514709999998
+            ],
+            [
+              80.79145558,
+              27.96051472
+            ],
+            [
+              80.79145592,
+              27.960285139999993
+            ],
+            [
+              80.79094343,
+              27.960284340000005
+            ],
+            [
+              80.79094382,
+              27.960514709999998
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "room_gf_lobby",
+      "properties": {
+        "feature_type": "room_origin",
+        "node_id": "room_gf_lobby",
+        "label": "Ground Floor Main Lobby",
+        "orthometric_height_m": 144.02,
+        "height_above_water_surface_m": 0.62,
+        "width_m": 2.8,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CRITICAL",
+        "capacity_students": 400
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79135415,
+          27.96039988,
+          144.02
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "room_2f_class",
+      "properties": {
+        "feature_type": "room_origin",
+        "node_id": "room_2f_class",
+        "label": "2nd Floor Classrooms Stairwell",
+        "orthometric_height_m": 150.97,
+        "height_above_water_surface_m": 7.57,
+        "width_m": 2.2,
+        "floor_number": 2,
+        "is_blocked": false,
+        "flood_risk": "SAFE",
+        "capacity_students": 550
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.7910977,
+          27.96043467,
+          150.97
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wk_courtyard",
+      "properties": {
+        "feature_type": "walkway",
+        "node_id": "wk_courtyard",
+        "label": "Central Courtyard Walkway",
+        "orthometric_height_m": 143.94,
+        "height_above_water_surface_m": 0.54,
+        "width_m": 3.2,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CRITICAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79119945,
+          27.9605723,
+          143.94
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wk_east_lane",
+      "properties": {
+        "feature_type": "walkway",
+        "node_id": "wk_east_lane",
+        "label": "East Driveway Walkway",
+        "orthometric_height_m": 143.95,
+        "height_above_water_surface_m": 0.55,
+        "width_m": 4.0,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CRITICAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79159661,
+          27.96040059,
+          143.95
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "exit_main",
+      "properties": {
+        "feature_type": "exit",
+        "node_id": "exit_main",
+        "label": "Main Gate (East)",
+        "orthometric_height_m": 143.77,
+        "height_above_water_surface_m": 0.37,
+        "width_m": 4.5,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CRITICAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79178557,
+          27.96040048,
+          143.77
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "exit_north",
+      "properties": {
+        "feature_type": "exit",
+        "node_id": "exit_north",
+        "label": "North Emergency Gate",
+        "orthometric_height_m": 143.68,
+        "height_above_water_surface_m": 0.28,
+        "width_m": 3.0,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CRITICAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79119957,
+          27.96076781,
+          143.68
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ap_ground",
+      "properties": {
+        "feature_type": "assembly_point",
+        "node_id": "ap_ground",
+        "label": "Assembly Point A (Main Ground)",
+        "orthometric_height_m": 144.41,
+        "height_above_water_surface_m": 1.01,
+        "width_m": 2.2,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CAUTION",
+        "area_sqm": 1400.0,
+        "capacity_students": 1200
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79086339,
+          27.96061104,
+          144.41
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ap_high",
+      "properties": {
+        "feature_type": "assembly_point",
+        "node_id": "ap_high",
+        "label": "Assembly Point B (Elevated Courtyard)",
+        "orthometric_height_m": 144.44,
+        "height_above_water_surface_m": 1.04,
+        "width_m": 2.2,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CAUTION",
+        "area_sqm": 1100.0,
+        "capacity_students": 900
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79147524,
+          27.96015136,
+          144.44
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "origin_bldg_main_academic",
+      "properties": {
+        "feature_type": "room_origin",
+        "node_id": "origin_bldg_main_academic",
+        "label": "Bldg Main Academic (Ground Exit Lobby)",
+        "orthometric_height_m": 143.79,
+        "height_above_water_surface_m": 0.39,
+        "width_m": 2.4,
+        "floor_number": 0,
+        "is_blocked": false,
+        "flood_risk": "CRITICAL",
+        "capacity_students": 950
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.79119954,
+          27.9603997,
+          143.79
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "water_surface_ref",
+      "properties": {
+        "feature_type": "water_surface",
+        "water_body_name": "Ul River (Lakhimpur Reach)",
+        "water_body_type": "river",
+        "nearest_lat": 27.9718,
+        "nearest_lon": 80.7855,
+        "distance_from_campus_m": 1385.7,
+        "water_surface_elevation_msl_m": 143.4,
+        "warning_level_msl_m": 140.2,
+        "danger_level_msl_m": 141.5,
+        "source": "local_catalog"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.7855,
+          27.9718,
+          143.4
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_001",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "room_gf_lobby",
+        "dst": "wk_east_lane",
+        "distance_m": 23.85,
+        "horizontal_distance_m": 23.85,
+        "vertical_descent_m": 0.07,
+        "edge_width_m": 2.8,
+        "min_clearance_above_water_m": 0.55,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79135415,
+            27.96039988,
+            144.02
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_002",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "room_gf_lobby",
+        "dst": "wk_courtyard",
+        "distance_m": 24.42,
+        "horizontal_distance_m": 24.42,
+        "vertical_descent_m": 0.08,
+        "edge_width_m": 2.8,
+        "min_clearance_above_water_m": 0.54,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79135415,
+            27.96039988,
+            144.02
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_003",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "room_2f_class",
+        "dst": "wk_courtyard",
+        "distance_m": 20.77,
+        "horizontal_distance_m": 18.24,
+        "vertical_descent_m": 7.03,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.54,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.7910977,
+            27.96043467,
+            150.97
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_004",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "room_2f_class",
+        "dst": "exit_north",
+        "distance_m": 39.6,
+        "horizontal_distance_m": 38.24,
+        "vertical_descent_m": 7.29,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.28,
+        "is_flood_passable": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.7910977,
+            27.96043467,
+            150.97
+          ],
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_005",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "origin_bldg_main_academic",
+        "dst": "wk_courtyard",
+        "distance_m": 19.12,
+        "horizontal_distance_m": 19.12,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.4,
+        "min_clearance_above_water_m": 0.39,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119954,
+            27.9603997,
+            143.79
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_006",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "origin_bldg_main_academic",
+        "dst": "wk_east_lane",
+        "distance_m": 39.06,
+        "horizontal_distance_m": 39.06,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.4,
+        "min_clearance_above_water_m": 0.39,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119954,
+            27.9603997,
+            143.79
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_007",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "wk_courtyard",
+        "dst": "wk_east_lane",
+        "distance_m": 43.45,
+        "horizontal_distance_m": 43.45,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 3.2,
+        "min_clearance_above_water_m": 0.54,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_008",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "wk_courtyard",
+        "dst": "exit_north",
+        "distance_m": 21.66,
+        "horizontal_distance_m": 21.66,
+        "vertical_descent_m": 0.26,
+        "edge_width_m": 3.0,
+        "min_clearance_above_water_m": 0.28,
+        "is_flood_passable": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_009",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "wk_courtyard",
+        "dst": "ap_ground",
+        "distance_m": 33.34,
+        "horizontal_distance_m": 33.33,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.54,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_010",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "wk_east_lane",
+        "dst": "exit_main",
+        "distance_m": 18.59,
+        "horizontal_distance_m": 18.59,
+        "vertical_descent_m": 0.18,
+        "edge_width_m": 4.0,
+        "min_clearance_above_water_m": 0.37,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ],
+          [
+            80.79178557,
+            27.96040048,
+            143.77
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_011",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "wk_east_lane",
+        "dst": "ap_high",
+        "distance_m": 30.08,
+        "horizontal_distance_m": 30.08,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.55,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_012",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "exit_main",
+        "dst": "ap_ground",
+        "distance_m": 93.66,
+        "horizontal_distance_m": 93.66,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.37,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79178557,
+            27.96040048,
+            143.77
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_013",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "exit_main",
+        "dst": "ap_high",
+        "distance_m": 41.15,
+        "horizontal_distance_m": 41.15,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.37,
+        "is_flood_passable": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79178557,
+            27.96040048,
+            143.77
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_014",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "exit_north",
+        "dst": "ap_ground",
+        "distance_m": 37.36,
+        "horizontal_distance_m": 37.35,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.28,
+        "is_flood_passable": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_015",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "exit_north",
+        "dst": "ap_high",
+        "distance_m": 73.48,
+        "horizontal_distance_m": 73.47,
+        "vertical_descent_m": 0.0,
+        "edge_width_m": 2.2,
+        "min_clearance_above_water_m": 0.28,
+        "is_flood_passable": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "edge_016",
+      "properties": {
+        "feature_type": "walkway_edge",
+        "src": "exit_main",
+        "dst": "exit_north",
+        "distance_m": 70.55,
+        "horizontal_distance_m": 70.55,
+        "vertical_descent_m": 0.09,
+        "edge_width_m": 3.0,
+        "min_clearance_above_water_m": 0.28,
+        "is_flood_passable": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79178557,
+            27.96040048,
+            143.77
+          ],
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_001",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "exit_main",
+        "origin_label": "Main Gate (East)",
+        "exit_id": "exit_main",
+        "assembly_point_id": "ap_high",
+        "assembly_point_label": "Assembly Point B (Elevated Courtyard)",
+        "horizontal_distance_m": 41.15,
+        "vertical_descent_m": 0.0,
+        "total_distance_m": 41.15,
+        "estimated_time_sec": 32.9,
+        "elevation_gain_m": 0.67,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.37,
+        "assembly_height_above_water_m": 1.04,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79178557,
+            27.96040048,
+            143.77
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_002",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "origin_bldg_main_academic",
+        "origin_label": "Bldg Main Academic (Ground Exit Lobby)",
+        "exit_id": null,
+        "assembly_point_id": "ap_ground",
+        "assembly_point_label": "Assembly Point A (Main Ground)",
+        "horizontal_distance_m": 52.45,
+        "vertical_descent_m": 0.0,
+        "total_distance_m": 52.46,
+        "estimated_time_sec": 42.0,
+        "elevation_gain_m": 0.62,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.39,
+        "assembly_height_above_water_m": 1.01,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119954,
+            27.9603997,
+            143.79
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_003",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "room_gf_lobby",
+        "origin_label": "Ground Floor Main Lobby",
+        "exit_id": null,
+        "assembly_point_id": "ap_high",
+        "assembly_point_label": "Assembly Point B (Elevated Courtyard)",
+        "horizontal_distance_m": 53.93,
+        "vertical_descent_m": 0.07,
+        "total_distance_m": 53.93,
+        "estimated_time_sec": 43.1,
+        "elevation_gain_m": 0.42,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.55,
+        "assembly_height_above_water_m": 1.04,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79135415,
+            27.96039988,
+            144.02
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_004",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "room_2f_class",
+        "origin_label": "2nd Floor Classrooms Stairwell",
+        "exit_id": null,
+        "assembly_point_id": "ap_ground",
+        "assembly_point_label": "Assembly Point A (Main Ground)",
+        "horizontal_distance_m": 51.57,
+        "vertical_descent_m": 7.03,
+        "total_distance_m": 54.11,
+        "estimated_time_sec": 43.3,
+        "elevation_gain_m": -6.56,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.54,
+        "assembly_height_above_water_m": 1.01,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.7910977,
+            27.96043467,
+            150.97
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_005",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "room_gf_lobby",
+        "origin_label": "Ground Floor Main Lobby",
+        "exit_id": null,
+        "assembly_point_id": "ap_ground",
+        "assembly_point_label": "Assembly Point A (Main Ground)",
+        "horizontal_distance_m": 57.75,
+        "vertical_descent_m": 0.08,
+        "total_distance_m": 57.76,
+        "estimated_time_sec": 46.2,
+        "elevation_gain_m": 0.39,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.54,
+        "assembly_height_above_water_m": 1.01,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79135415,
+            27.96039988,
+            144.02
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_006",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "origin_bldg_main_academic",
+        "origin_label": "Bldg Main Academic (Ground Exit Lobby)",
+        "exit_id": null,
+        "assembly_point_id": "ap_high",
+        "assembly_point_label": "Assembly Point B (Elevated Courtyard)",
+        "horizontal_distance_m": 69.14,
+        "vertical_descent_m": 0.0,
+        "total_distance_m": 69.14,
+        "estimated_time_sec": 55.3,
+        "elevation_gain_m": 0.65,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.39,
+        "assembly_height_above_water_m": 1.04,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119954,
+            27.9603997,
+            143.79
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_007",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "exit_main",
+        "origin_label": "Main Gate (East)",
+        "exit_id": "exit_main",
+        "assembly_point_id": "ap_ground",
+        "assembly_point_label": "Assembly Point A (Main Ground)",
+        "horizontal_distance_m": 93.66,
+        "vertical_descent_m": 0.0,
+        "total_distance_m": 93.66,
+        "estimated_time_sec": 74.9,
+        "elevation_gain_m": 0.64,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.37,
+        "assembly_height_above_water_m": 1.01,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79178557,
+            27.96040048,
+            143.77
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_008",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "room_2f_class",
+        "origin_label": "2nd Floor Classrooms Stairwell",
+        "exit_id": null,
+        "assembly_point_id": "ap_high",
+        "assembly_point_label": "Assembly Point B (Elevated Courtyard)",
+        "horizontal_distance_m": 91.77,
+        "vertical_descent_m": 7.03,
+        "total_distance_m": 94.3,
+        "estimated_time_sec": 75.4,
+        "elevation_gain_m": -6.53,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.54,
+        "assembly_height_above_water_m": 1.04,
+        "is_flood_passable": true,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.7910977,
+            27.96043467,
+            150.97
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.94
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.95
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_009",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "exit_north",
+        "origin_label": "North Emergency Gate",
+        "exit_id": "exit_north",
+        "assembly_point_id": "ap_ground",
+        "assembly_point_label": "Assembly Point A (Main Ground)",
+        "horizontal_distance_m": 37.35,
+        "vertical_descent_m": 0.0,
+        "total_distance_m": 37.36,
+        "estimated_time_sec": 29.9,
+        "elevation_gain_m": 0.73,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.28,
+        "assembly_height_above_water_m": 1.01,
+        "is_flood_passable": false,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.41
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evac_route_010",
+      "properties": {
+        "feature_type": "evacuation_route",
+        "origin_id": "exit_north",
+        "origin_label": "North Emergency Gate",
+        "exit_id": "exit_north",
+        "assembly_point_id": "ap_high",
+        "assembly_point_label": "Assembly Point B (Elevated Courtyard)",
+        "horizontal_distance_m": 73.47,
+        "vertical_descent_m": 0.0,
+        "total_distance_m": 73.48,
+        "estimated_time_sec": 58.8,
+        "elevation_gain_m": 0.76,
+        "bottleneck_width_m": 2.2,
+        "min_clearance_above_water_m": 0.28,
+        "assembly_height_above_water_m": 1.04,
+        "is_flood_passable": false,
+        "flood_risk": "CAUTION",
+        "routing_algorithm": "A*"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79119957,
+            27.96076781,
+            143.68
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.44
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gnss_ppk_track",
+      "properties": {
+        "feature_type": "gnss_ppk_track",
+        "processing_mode": "PYTHON_DGNSS",
+        "epochs_count": 17,
+        "cors_station": "LAKH"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            80.79058922,
+            27.96078236,
+            143.542
+          ],
+          [
+            80.79180873,
+            27.96078423,
+            143.818
+          ],
+          [
+            80.79181107,
+            27.96001762,
+            143.33
+          ],
+          [
+            80.79059138,
+            27.96001488,
+            143.189
+          ],
+          [
+            80.79094382,
+            27.96051471,
+            144.117
+          ],
+          [
+            80.79145558,
+            27.96051472,
+            144.024
+          ],
+          [
+            80.79145592,
+            27.96028514,
+            143.789
+          ],
+          [
+            80.79094343,
+            27.96028434,
+            144.083
+          ],
+          [
+            80.79120034,
+            27.96040041,
+            154.573
+          ],
+          [
+            80.79135415,
+            27.96039988,
+            144.022
+          ],
+          [
+            80.7910977,
+            27.96043467,
+            150.972
+          ],
+          [
+            80.79119945,
+            27.9605723,
+            143.941
+          ],
+          [
+            80.79159661,
+            27.96040059,
+            143.949
+          ],
+          [
+            80.79178557,
+            27.96040048,
+            143.772
+          ],
+          [
+            80.79119957,
+            27.96076781,
+            143.678
+          ],
+          [
+            80.79086339,
+            27.96061104,
+            144.408
+          ],
+          [
+            80.79147524,
+            27.96015136,
+            144.445
+          ]
+        ]
+      }
+    }
+  ]
+}

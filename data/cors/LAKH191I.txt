@@ -1,0 +1,26 @@
+Summary file for          : LAKH191I.26o
+Created (local time)      : 30-11-2026 19:27:28
+
+Order ID                  : 225920
+Order number              : 7
+Order item ID             : 599872
+
+Input parameters          : 
+Start time (GPS)          : 10-07-2026 08:00:00
+End time (GPS)            : 10-07-2026 10:00:00
+Interval [sec]            : 60
+VRS request               : No
+Station                   : LAKHIMPUR
+
+Result                    : 
+Generation status         : Successful
+Effective minutes         : 120
+Available epochs          : 120
+File size [Bytes]         : 480974
+File type                 : RINEX 2.11
+
+Data analysis             : 
+Block 0 start             : 10-07-2026 08:00:00
+Block 0 end               : 10-07-2026 10:00:00
+Block 0 good Epochs       : 120
+Block 0 missing Epochs    : 0
