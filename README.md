@@ -1,2 +1,101 @@
-# Disaster-Preparedness-For-Schools
-Build an evacuation planning app using CORS to mark safe routes and assembly points for natural disasters.
+# SchoolEvac — Disaster Preparedness For Schools (SoI CORS + 3D Evacuation)
+
+> **Problem Statement:** *Build an evacuation planning app using CORS to mark safe routes and assembly points for natural disasters.*
+
+**SchoolEvac** is an end-to-end **Backend Server & Command Center + Android Mobile App (`SchoolEvac.apk`)** powered by **Survey of India (SoI) CORS** (`LAKHIMPUR` / `LAKH`, `Order_7.zip`) and **Android Raw GNSS**. It computes true Mean Sea Level (MSL) campus elevations, detects flood risk in real time, computes **3D A\* shortest safe routes** around flooded/blocked exits, and broadcasts live alerts over WebSockets to teachers' Android phones.
+
+---
+
+## Key Features
+
+- **SoI CORS + Differential GNSS (`Order_7.zip`)**: Ingests real SoI RINEX 2.11 observations (`LAKH191I.26o/.26n/.26g`, `120` epochs, `27.969552° N, 80.808952° E`) and converts Android raw `GnssMeasurement` logs to **RINEX 3.04** for `RTKLIB` / `PYTHON_DGNSS` post-processing.
+- **MSL Flood Clearance Detection**: Converts ellipsoidal height to orthometric MSL ($H = h - N$, $N \approx -63.2\text{ m}$) and computes `Clearance = Elevation (MSL) - Water Level (MSL)`.
+  - Exit clearance `< 0.30 m` → Exit marked **CLOSED** (**Red Flag pin**).
+  - Min clearance `< 1.50 m` → Auto-escalates to **`WATCH`**.
+  - Min clearance `< 0.50 m` → Auto-escalates to **`EVACUATE`** + phone vibration.
+- **3D A\* Safe Route Engine**: Routes *inside* each school campus, avoiding flooded or fire-blocked gates and guiding users to verified elevated Assembly Zones (`+X.Xm DRY`).
+- **3D Command Center (`http://localhost:8001/`)**: Clean Blue & White web console with 5 unique Lakhimpur schools (`1.95–5.19 km` from `LAKH` CORS), interactive **3D/2D Campus Spatial Twin**, flood-level slider, gate overrides, and **CORS-Verified Safe Zone Proof Cards**.
+- **Android Mobile App (`SchoolEvac.apk`)**: Zero-bloat Flutter app with live WebSocket alerts (`/ws/alerts`), interactive 3D/2D map, 1-tap location chips, **GNSS Field Survey** uploader, and **on-device offline route caching** (`schoolevac_last_state.json`).
+- **QGIS Export**: Generates `data/outputs/campus_graph.geojson` and `campus_graph.qml` with embedded `LAKH` CORS metadata.
+
+---
+
+## Project Structure
+
+```text
+GNSS Logger/
+├── app/
+│   ├── main.py                        # FastAPI app & static routes
+│   ├── api/routes.py                  # REST + WebSocket (/ws/alerts) + APK endpoints
+│   ├── services/
+│   │   ├── cors_ingestor.py           # SoI CORS .zip / RINEX 2.11 parser
+│   │   ├── gnss_logger_parser.py      # Android GnssMeasurement -> RINEX 3.04
+│   │   ├── rtklib_ppk.py              # RTKLIB rnx2rtkp + Python DGNSS solver
+│   │   ├── geodesy.py                 # ECEF <-> WGS84, UTM, Geoid -> MSL
+│   │   ├── school_discovery.py        # 5 Lakhimpur schools & Overpass/DEM lookup
+│   │   ├── campus_analyzer.py         # Campus geometry, buildings & flood clearance
+│   │   ├── evacuation_graph.py        # 3D A* routing & QGIS GeoJSON export
+│   │   ├── disaster_state.py          # Live alert state & auto-escalation
+│   │   └── pipeline.py                # End-to-end campus processing pipeline
+│   └── static/host_simulator.html     # Blue & White 3D Command Center (3D/2D)
+├── flutter_app/                       # Flutter Android app (SchoolEvac.apk)
+│   └── lib/                           # Clean MVVM: 3D CustomPainter, WebSocket, GNSS walk
+├── data/
+│   ├── cors/Order_7.zip               # Real SoI CORS archive (LAKHIMPUR)
+│   ├── reference/lakhimpur_schools.json
+│   └── outputs/
+│       ├── SchoolEvac.apk             # Ready-to-install Android release APK
+│       └── campus_graph.geojson       # QGIS-ready campus evacuation graph
+├── docs/
+│   ├── SchoolEvac_Presentation.pptx   # 10-slide hackathon/mentor deck
+│   └── ANDROID_GNSS_LOGGER_GUIDE.md
+├── tests/                             # Pytest API, geodesy, PPK & A* test suite
+└── CHANGES.md                         # Full log of UI/UX & 3D upgrades
+```
+
+---
+
+## Quick Start
+
+### 1. Run the Backend Server & Command Center
+```bash
+pip install -r requirements.txt
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+```
+Open **`http://localhost:8001/`** in your browser (API docs at `http://localhost:8001/docs`).
+
+### 2. Install & Connect the Android App
+- **Over Wi-Fi (same network as server):** Open `http://<SERVER_LAN_IP>:8001/api/v1/app/android-apk` on your Android phone to download and install `SchoolEvac.apk`.
+- **Over USB:**
+  ```bash
+  adb install data/outputs/SchoolEvac.apk
+  adb reverse tcp:8001 tcp:8001   # optional: use http://127.0.0.1:8001 in app
+  ```
+
+### 3. Run Verification Tests
+```bash
+python3 -m pytest -v
+cd flutter_app && flutter analyze --no-pub
+```
+
+---
+
+## Key API Endpoints
+
+| Method & Path | Description |
+| :--- | :--- |
+| `GET /` | 3D Command Center (Blue & White 3D/2D Simulator) |
+| `GET /api/v1/health` | Server health, RTKLIB status, and active CORS (`LAKH`) |
+| `GET /api/v1/schools/nearby` | List nearby schools with distance from `LAKH` CORS |
+| `GET /api/v1/live/state` | Current alert level, clearances, A\* routes, and GeoJSON |
+| `POST /api/v1/live/simulate` | Update water level, hazard type, or blocked gates & broadcast |
+| `WS /ws/alerts` | Real-time WebSocket stream to Android clients |
+| `POST /api/v1/campus/process-upload` | Upload Android GNSS walk log (`.txt`) + optional CORS `.zip` |
+| `GET /api/v1/app/android-apk` | Download `SchoolEvac.apk` directly to Android |
+| `GET /api/v1/campus/geojson` | Download `campus_graph.geojson` for QGIS |
+
+---
+
+## Data Transparency Note
+- **Real Data:** Survey of India CORS archive (`Order_7.zip` / `LAKH`), regional school locations/baselines, and Ul River / Sharda Canal elevation datums.
+- **Simulated / Synthetic Data:** On-campus rover walks and river flood surges are simulated for the demo due to physical unavailability at the Lakhimpur site. Any real field walk recorded with the app's **GNSS Field Survey** tab or Google's GNSS Logger plugs straight into `POST /api/v1/campus/process-upload`.
