@@ -2,7 +2,9 @@
 
 > **Problem Statement:** *Build an evacuation planning app using CORS to mark safe routes and assembly points for natural disasters.*
 
-**SchoolEvac** is an end-to-end **Backend Server & Command Center + Android Mobile App (`SchoolEvac.apk`)** powered by **Survey of India (SoI) CORS** (`LAKHIMPUR` / `LAKH`, `Order_7.zip`) and **Android Raw GNSS**. It computes true Mean Sea Level (MSL) campus elevations, detects flood risk in real time, computes **3D A\* shortest safe routes** around flooded/blocked exits, and broadcasts live alerts over WebSockets to teachers' Android phones.
+## Our Proposed Solution
+
+**SchoolEvac** is our team's end-to-end **Backend Server & 3D Command Center + Android Mobile App (`SchoolEvac.apk`)** powered by **Survey of India (SoI) CORS** (`LAKHIMPUR` / `LAKH`, `Order_7.zip`) and **Android Raw GNSS**. Our solution computes true Mean Sea Level (MSL) campus elevations, detects flood risk in real time, computes **3D A\* shortest safe routes** around flooded/blocked exits, and broadcasts live alerts over WebSockets to teachers' Android phones.
 
 ---
 
@@ -50,7 +52,7 @@ GNSS Logger/
 │   ├── SchoolEvac_Presentation.pptx   # 10-slide hackathon/mentor deck
 │   └── ANDROID_GNSS_LOGGER_GUIDE.md
 ├── tests/                             # Pytest API, geodesy, PPK & A* test suite
-└── CHANGES.md                         # Full log of UI/UX & 3D upgrades
+└── requirements.txt                   # Python backend dependencies
 ```
 
 ---
