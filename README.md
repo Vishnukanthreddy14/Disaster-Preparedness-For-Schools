@@ -65,6 +65,7 @@ GNSS Logger/
 │       ├── SchoolEvac.apk             # Ready-to-install Android release APK
 │       └── campus_graph.geojson       # QGIS-ready campus evacuation graph
 ├── docs/
+│   ├── PROJECT_DOCUMENTATION.md       # Full technical documentation (objectives, methodology, dataset, outcomes)
 │   ├── SchoolEvac_Presentation.pptx   # 10-slide hackathon/mentor deck
 │   └── ANDROID_GNSS_LOGGER_GUIDE.md
 ├── tests/                             # Pytest API, geodesy, PPK & A* test suite
