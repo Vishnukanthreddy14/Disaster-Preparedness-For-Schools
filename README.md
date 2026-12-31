@@ -22,6 +22,22 @@
 
 ---
 
+## How the Web App & Mobile App Work
+
+### 1. Web App — 3D Command Center (`http://localhost:8001/`)
+- **Control & Monitoring Desk:** Runs on the backend server (`app/static/host_simulator.html`) for school administrators and disaster-response operators.
+- **School & Flood Simulation:** Switch between 5 Lakhimpur Kheri schools (each showing its CORS baseline distance from `LAKH`), adjust the **River Water Surface (m MSL)** slider, or toggle **Gate / Exit Overrides** (`NORMAL` / `WATCH` / `EVACUATE`).
+- **Interactive 3D/2D Spatial Twin:** Drag to orbit/tilt, scroll to zoom, and toggle 3D/2D views. Displays realistic multi-story school buildings, rising floodwater, **Bright Green** A\* safe routes, **`✚` Safe Zone beacons (`+X.Xm DRY`)**, and **Red Flag pins (`⚑`)** on closed/at-risk exits.
+- **CORS-Verified Safe Zone Proof:** Displays live height above water (`+X.XX m`), student capacity, area (`m²`), and `VERIFIED SAFE` / `FLOOD RISK` badges, plus **Export GeoJSON** for QGIS.
+
+### 2. Mobile App — Android Evacuation Guide (`flutter_app/` → `SchoolEvac.apk`)
+- **Real-Time WebSocket Sync (`/ws/alerts`):** Connects over local Wi-Fi/Hotspot (or USB `adb reverse`) showing **`● LIVE`**. Automatically receives alert updates, triggers **emergency vibration** on `EVACUATE NOW`, and displays hazard-specific safety precautions.
+- **3D/2D Interactive Map & Location Chips:** Teachers/staff can drag to orbit 3D, pinch to zoom, and tap **`2nd Floor`**, **`Ground Lobby`**, **`Main Gate`**, or **`GPS Auto`** to immediately see their **Shortest Safe Route** (`Distance`, `Walk Time`, `Clearance`).
+- **Offline Resilience:** Caches the latest verified campus graph and A\* routes on-device (`schoolevac_last_state.json`) so evacuation guidance continues working even if Wi-Fi or cellular drops.
+- **Built-in GNSS Field Survey:** Behind the top-right compass icon, surveyors can record raw campus walks (tagging Perimeter, Exits, Buildings, Assembly Points) and upload them directly to `POST /api/v1/campus/process-upload`.
+
+---
+
 ## Project Structure
 
 ```text
