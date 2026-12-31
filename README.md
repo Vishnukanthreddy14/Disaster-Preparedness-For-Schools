@@ -57,16 +57,37 @@ GNSS Logger/
 
 ## Quick Start
 
-### 1. Run the Backend Server & Command Center
+### Option A — Windows (PowerShell / Command Prompt)
+```powershell
+# 1. Create & activate virtual environment (optional, recommended)
+python -m venv .venv
+.venv\Scripts\activate
+
+# 2. Install backend dependencies & start server
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+```
+- Open **`http://localhost:8001/`** in Chrome/Edge to explore the **3D Command Center** (API docs: `http://localhost:8001/docs`).
+- Find your Windows Wi-Fi IPv4 address with `ipconfig` (so your Android phone can connect at `http://<WINDOWS_IPv4>:8001`).
+- *(If Windows Firewall prompts, allow Python on Private/Public networks so phones on the same Wi-Fi can reach port `8001`.)*
+
+### Option B — macOS / Linux
 ```bash
 pip install -r requirements.txt
 python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8001
 ```
 Open **`http://localhost:8001/`** in your browser (API docs at `http://localhost:8001/docs`).
 
-### 2. Install & Connect the Android App
+### Android Mobile App (`flutter_app/` — Dedicated Folder)
+The complete Flutter Android source code lives in its own separate folder: **[`flutter_app/`](./flutter_app/)** (and on the `mobile-app-flutter` branch).
 - **Over Wi-Fi (same network as server):** Open `http://<SERVER_LAN_IP>:8001/api/v1/app/android-apk` on your Android phone to download and install `SchoolEvac.apk`.
-- **Over USB:**
+- **Build from Source (Windows / Mac):**
+  ```bash
+  cd flutter_app
+  flutter pub get
+  flutter build apk --release
+  ```
+- **Install via USB (Windows / Mac):**
   ```bash
   adb install data/outputs/SchoolEvac.apk
   adb reverse tcp:8001 tcp:8001   # optional: use http://127.0.0.1:8001 in app
