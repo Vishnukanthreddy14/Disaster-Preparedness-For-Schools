@@ -96,6 +96,15 @@ cd flutter_app && flutter analyze --no-pub
 
 ---
 
-## Data Transparency Note
-- **Real Data:** Survey of India CORS archive (`Order_7.zip` / `LAKH`), regional school locations/baselines, and Ul River / Sharda Canal elevation datums.
-- **Simulated / Synthetic Data:** On-campus rover walks and river flood surges are simulated for the demo due to physical unavailability at the Lakhimpur site. Any real field walk recorded with the app's **GNSS Field Survey** tab or Google's GNSS Logger plugs straight into `POST /api/v1/campus/process-upload`.
+## Why This Project Solves a Real Problem (Clear Justification)
+
+1. **The Real-World Gap:** During monsoon floods in regions like Lakhimpur Kheri, river water levels rise by **1–2 meters**. Standard smartphone GPS has **10–15 meters of vertical height error**, making it impossible to know whether a school exit gate is safely above water or flooded. Furthermore, public map apps only route on public roads—not inside school campuses.
+2. **How Our Prototype Solves It:**
+   - Anchors all campus measurements to real **Survey of India CORS (`LAKH` — `Order_7.zip`)** observations (`27.969552° N, 80.808952° E`, `120` epochs).
+   - Applies differential GNSS corrections (`DGNSS/PPK`) and local geoid conversion ($N \approx -63.2\text{ m}$) to obtain true **Mean Sea Level (MSL)** elevations.
+   - Computes real-time flood clearance (`Elevation - Water Level`), blocks unsafe gates (`< 0.30 m`), runs **3D A\*** interior routing, and pushes live WebSocket alerts (`/ws/alerts`) to teachers' Android phones (with on-device offline caching).
+
+## Simulation vs. Real Data (Transparent Scope)
+- **100% Real Official Data:** Survey of India CORS archive (`Order_7.zip` / `LAKH`), Lakhimpur Kheri school locations and CORS baselines, and Ul River / Sharda Canal flood datums.
+- **Simulated Components (and Why):** Because we could not physically travel to Lakhimpur Kheri to walk inside those campuses or install physical river-bank sensors on-site, on-campus GNSS rover walks and rising river water levels are simulated for this prototype.
+- **Production Plug-and-Play:** The backend runs the **exact same** RINEX 3.04, DGNSS/PPK, MSL geodesy, and A\* routing pipeline on synthetic and real data—uploading any real Android GNSS walk (`POST /api/v1/campus/process-upload`) or connecting a live IoT/CWC river sensor (`POST /api/v1/live/simulate`) works immediately with zero code changes.

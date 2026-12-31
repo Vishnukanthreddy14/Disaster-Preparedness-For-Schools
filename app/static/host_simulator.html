@@ -107,6 +107,7 @@
     }
     .stat .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     .stat .v { font-size: 20px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; color: var(--blue-dark); }
+    .stat .s { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 4px; }
 
     /* Strictly Blue & White Status Badges */
     .badge {
@@ -268,10 +269,26 @@
   <!-- Right Main Command Canvas -->
   <main class="main-col">
     <div class="stat-grid">
-      <div class="stat"><div class="k">Campus Footprint</div><div class="v" id="statDims">-</div></div>
-      <div class="stat"><div class="k">Min Flood Clearance</div><div class="v" id="statClr">-</div></div>
-      <div class="stat"><div class="k">Optimal A* Route</div><div class="v" id="statRoute">-</div></div>
-      <div class="stat"><div class="k">Safe Zone Capacity</div><div class="v" id="statCap">-</div></div>
+      <div class="stat">
+        <div class="k">Campus Footprint</div>
+        <div class="v" id="statDims">-</div>
+        <div class="s">Width × Length</div>
+      </div>
+      <div class="stat">
+        <div class="k">Height Above Water</div>
+        <div class="v" id="statClr">-</div>
+        <div class="s">Min Flood Clearance</div>
+      </div>
+      <div class="stat">
+        <div class="k">Shortest Safe Route</div>
+        <div class="v" id="statRoute">-</div>
+        <div class="s">Distance · Walk Time</div>
+      </div>
+      <div class="stat">
+        <div class="k">Safe Zone Capacity</div>
+        <div class="v" id="statCap">-</div>
+        <div class="s" id="statCapSub">Students Supported</div>
+      </div>
     </div>
 
     <div class="card">
@@ -412,10 +429,14 @@ function renderState(data) {
   document.getElementById('alertLevel').value = data.alert_level;
 
   const dims = r.campus_dimensions;
-  document.getElementById('statDims').textContent = `${dims.width_m}m × ${dims.length_m}m`;
-  document.getElementById('statClr').innerHTML = `${dims.min_height_above_water_m} m <span class="badge ${dims.overall_flood_risk}">${dims.overall_flood_risk}</span>`;
-  document.getElementById('statRoute').textContent = r.nearest_safe_assembly ? `${r.nearest_safe_assembly.total_distance_m} m · ${r.nearest_safe_assembly.estimated_time_sec}s` : 'N/A';
-  document.getElementById('statCap').textContent = `${r.total_assembly_capacity} / ${r.total_estimated_occupancy}`;
+  document.getElementById('statDims').textContent = `${Math.round(dims.width_m)} m × ${Math.round(dims.length_m)} m`;
+  const minClrVal = Number(dims.min_height_above_water_m).toFixed(2);
+  document.getElementById('statClr').innerHTML = `${minClrVal >= 0 ? '+' : ''}${minClrVal} m <span class="badge ${dims.overall_flood_risk}">${dims.overall_flood_risk}</span>`;
+  document.getElementById('statRoute').textContent = r.nearest_safe_assembly ? `${Math.round(r.nearest_safe_assembly.total_distance_m)} m · ${Math.round(r.nearest_safe_assembly.estimated_time_sec)} s` : 'N/A';
+  const cap = Number(r.total_assembly_capacity || 0);
+  const occ = Number(r.total_estimated_occupancy || 0);
+  document.getElementById('statCap').textContent = `${cap.toLocaleString()} spots`;
+  document.getElementById('statCapSub').textContent = occ > 0 ? `For ${occ.toLocaleString()} Students (${(cap / occ).toFixed(1)}× safe)` : 'Total Assembly Spots';
   document.getElementById('hudWaterPill').textContent = `Water: ${Number(data.water_surface_elevation_msl_m).toFixed(2)} m MSL · Clearance: +${dims.min_height_above_water_m} m`;
 
   const badge = document.getElementById('liveRiskBadge');
