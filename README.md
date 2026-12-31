@@ -66,7 +66,7 @@ GNSS Logger/
 │       └── campus_graph.geojson       # QGIS-ready campus evacuation graph
 ├── docs/
 │   ├── PROJECT_DOCUMENTATION.md       # Full technical documentation (objectives, methodology, dataset, outcomes)
-│   ├── SchoolEvac_Presentation.pptx   # 10-slide hackathon/mentor deck
+│   ├── SchoolEvac_Presentation.pdf    # 15-slide hackathon & evaluation presentation deck
 │   └── ANDROID_GNSS_LOGGER_GUIDE.md
 ├── tests/                             # Pytest API, geodesy, PPK & A* test suite
 └── requirements.txt                   # Python backend dependencies
